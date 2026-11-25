@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مدير الصفحات</title>
+<meta name="theme-color" content="#1668e3">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--tx:#1b2330;--mut:#6b7686;--pri:#1668e3;--ok:#16a34a;--err:#dc2626;--wrn:#b45309;--bd:#dfe4ec}
+@media(prefers-color-scheme:dark){:root{--bg:#0f141b;--card:#18202b;--tx:#e8edf4;--mut:#93a0b3;--bd:#2a3545;--wrn:#f59e0b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,"Segoe UI",Tahoma,sans-serif}
+header{padding:12px 16px;font-weight:700;font-size:18px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#net{font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:#16a34a22;color:var(--ok)}
+#net.off{background:#dc262622;color:var(--err)}
+nav{display:flex;gap:6px;padding:10px 16px 0;overflow-x:auto}
+nav button{flex:1;white-space:nowrap}
+main{max-width:760px;margin:0 auto;padding:12px 16px 90px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+h3{margin:0 0 10px;font-size:16px}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input,textarea,select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
+textarea{min-height:130px;resize:vertical}
+button{padding:10px 14px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font:inherit;cursor:pointer}
+button.pri{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:700;width:100%;padding:13px;margin-top:12px}
+button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+button.ai{border-color:#8b5cf6;color:#8b5cf6}
+button:disabled{opacity:.5}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--bd);border-radius:999px;cursor:pointer;font-size:14px;user-select:none}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.chip img{width:22px;height:22px;border-radius:50%}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.res{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:14px}
+.ok{color:var(--ok)}.err{color:var(--err)}.mut{color:var(--mut);font-size:13px}.wrn{color:var(--wrn)}
+.hide{display:none}
+a{color:var(--pri)}
+.imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-top:8px}
+.im{position:relative;border:2px solid var(--bd);border-radius:10px;overflow:hidden;background:var(--bg)}
+.im.best{border-color:#f59e0b}.im.off{opacity:.35}
+.im img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.im .sc{position:absolute;top:4px;right:4px;background:#000a;color:#fff;font-size:11px;padding:1px 6px;border-radius:99px}
+.im .st{position:absolute;top:4px;left:4px;font-size:16px}
+.im .bt{display:flex;justify-content:space-between;padding:3px}.im .bt button{padding:2px 7px;font-size:13px}
+.im small{display:block;padding:0 6px 4px;color:var(--mut);font-size:11px;line-height:1.3}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tag{padding:3px 10px;border:1px dashed var(--bd);border-radius:99px;font-size:13px;cursor:pointer}
+.tag.on{background:#8b5cf622;border-style:solid;border-color:#8b5cf6;color:#8b5cf6}
+.tag.pin{background:var(--pri);color:#fff;border:0;cursor:default}
+.box{border-radius:10px;padding:8px 10px;margin-top:8px;font-size:13px;background:var(--bg)}
+.pv{white-space:pre-wrap;font-size:14px;background:var(--bg);border-radius:10px;padding:8px 10px;margin-top:6px}
+.q{border-top:1px solid var(--bd);padding:8px 0;font-size:14px}
+</style>
+</head>
+<body>
+<header><span>📣 مدير الصفحات</span><span id="net">متصل</span></header>
+<nav>
+  <button data-tab="pub" class="on">نشر</button>
+  <button data-tab="pg">الصفحات</button>
+  <button data-tab="cm">التعليقات</button>
+  <button data-tab="log">السجل</button>
+  <button data-tab="set">الإعدادات</button>
+</nav>
+<main>
+
+<!-- نشر -->
+<section id="tab-pub">
+  <div class="card">
+    <h3>الصفحات</h3>
+    <div id="chips" class="chips"></div>
+    <div class="row" style="margin-top:10px"><button id="allBtn">تحديد الكل</button><button id="noneBtn">إلغاء الكل</button></div>
+  </div>
+
+  <div class="card">
+    <h3>المحتوى</h3>
+    <div class="row" id="types">
+      <button data-type="post" class="on">بوست / رابط</button>
+      <button data-type="photo">صور</button>
+      <button data-type="video">فيديو</button>
+      <button data-type="reel">ريل</button>
+    </div>
+    <label>النص</label>
+    <textarea id="msg" placeholder="اكتب البوست هنا..."></textarea>
+    <div class="mut" id="cnt"></div>
+    <div class="row" style="margin-top:6px">
+      <button class="ai" id="aiImprove">✨ حسّن الصياغة</button>
+      <button class="ai" id="aiTags">#️⃣ اقترح هاشتاجات</button>
+    </div>
+    <div id="aiBox" class="box hide"></div>
+    <div id="linkBox"><label>رابط (اختياري)</label><input id="link" type="url" dir="ltr" placeholder="https://"></div>
+
+    <div id="fileBox" class="hide">
+      <label id="fileLbl">الملفات</label>
+      <input id="files" type="file">
+      <div id="ratioBox">
+        <label>المقاس (بيتظبط تلقائي قبل الرفع)</label>
+        <select id="ratio">
+          <option value="auto">تلقائي حسب المواصفات</option>
+          <option value="0.8">4:5 طولي (1080×1350)</option>
+          <option value="1">1:1 مربع (1080×1080)</option>
+          <option value="1.91">1.91:1 عرضي (1080×566)</option>
+          <option value="orig">بدون تعديل (الأصل)</option>
+        </select>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button id="pickBest" class="ai">⭐ اختار الأفضل (AI)</button>
+        <button id="sortBest">ترتيب بالجودة (بدون نت)</button>
+      </div>
+      <div id="imgs" class="imgs"></div>
+    </div>
+
+    <label>تعليق أول بعد النشر (اختياري – مع النشر الفوري فقط)</label>
+    <input id="first" placeholder="مثلاً: التفاصيل في الرابط 👇">
+  </div>
+
+  <div class="card">
+    <h3>هاشتاجات</h3>
+    <div class="mut">الثابتة بتتضاف لكل صفحة حسب إعداداتها. اختار الإضافية (حد أقصى <span id="maxX"></span>).</div>
+    <div id="extra" class="tags"></div>
+    <div class="row" style="margin-top:8px"><input id="newTag" placeholder="هاشتاج إضافي يدوي"><button id="addTag" style="flex:0">+</button></div>
+  </div>
+
+  <div class="card">
+    <h3>وقت النشر</h3>
+    <div class="row"><button id="nowBtn" class="on">الآن</button><button id="schBtn">جدولة</button></div>
+    <div id="schBox" class="hide">
+      <label>التاريخ والوقت (من 10 دقائق لحد 30 يوم قدّام)</label>
+      <input id="when" type="datetime-local">
+    </div>
+  </div>
+
+  <div class="card"><h3>فحص المواصفات والجودة</h3><div id="chk" class="mut">اكتب أو ارفع محتوى وهيظهر الفحص هنا.</div></div>
+
+  <button class="pri" id="goBtn">نشر</button>
+  <div class="card hide" id="resCard" style="margin-top:12px"><h3>النتيجة</h3><div id="results"></div></div>
+</section>
+
+<!-- الصفحات -->
+<section id="tab-pg" class="hide">
+  <div class="card"><h3>إعدادات كل صفحة</h3><div class="mut">لكل صفحة هاشتاجين ثابتين متخصصين، وقايمة هاشتاجات احتياطية. الحساب الشخصي بيتنشر عن طريق مشاركة أندرويد (مفيش API رسمي للنشر على الملفات الشخصية).</div></div>
+  <div id="pgList"></div>
+</section>
+
+<!-- التعليقات -->
+<section id="tab-cm" class="hide">
+  <div class="card"><label>الصفحة</label><select id="cpage"></select><button class="pri" id="loadPosts">تحميل آخر البوستات</button></div>
+  <div id="posts"></div>
+</section>
+
+<!-- السجل -->
+<section id="tab-log" class="hide">
+  <div class="card"><h3>قيد الانتظار (أوفلاين)</h3><div id="qList"></div><button id="runQ" class="pri">إرسال المعلّق الآن</button></div>
+  <div class="card"><h3>آخر العمليات</h3><div id="logList"></div><button id="clearLog" style="margin-top:10px">مسح السجل</button></div>
+</section>
+
+<!-- الإعدادات -->
+<section id="tab-set" class="hide">
+  <div class="card">
+    <h3>ربط الصفحات</h3>
+    <p class="mut">الصق Access Token فيه الصلاحيات: pages_show_list ، pages_manage_posts ، pages_read_engagement ، pages_manage_engagement ، publish_video. التوكن بيتحفظ على جهازك بس.</p>
+    <label>Access Token</label>
+    <textarea id="tok" dir="ltr" style="min-height:90px" placeholder="EAAB..."></textarea>
+    <label>نسخة الـ Graph API</label><input id="ver" dir="ltr">
+    <button class="pri" id="connect">اربط الصفحات</button>
+    <button id="logout" style="margin-top:10px;width:100%">فصل وحذف الصفحات المحفوظة</button>
+    <p id="setMsg" class="mut"></p>
+  </div>
+  <div class="card">
+    <h3>الذكاء الاصطناعي</h3>
+    <p class="mut">اختياري ويحتاج نت. مفتاح Anthropic API بتاعك بيتحفظ على جهازك بس ومش بيتبعت لأي مكان غير Anthropic. بدونه التطبيق بيشتغل بالتحليل المحلي (جودة الصور والهاشتاجات).</p>
+    <label>مفتاح Anthropic API</label><input id="aikey" dir="ltr" type="password" placeholder="sk-ant-...">
+    <label>الموديل</label><input id="aimodel" dir="ltr">
+    <button id="saveAI">حفظ</button>
+  </div>
+  <div class="card">
+    <h3>مواصفات ميتا (قابلة للتعديل)</h3>
+    <p class="mut" id="specInfo"></p>
+    <textarea id="specs" dir="ltr" style="min-height:260px;font-family:monospace;font-size:12px"></textarea>
+    <div class="row" style="margin-top:8px"><button id="saveSpecs">حفظ</button><button id="resetSpecs">رجوع للافتراضي</button></div>
+    <p class="mut">ميتا بتغيّر الأرقام دي من وقت للتاني. لو اتغيّرت عدّلها هنا وهتتطبق على الفحص والاقتصاص فورًا.</p>
+  </div>
+</section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+
+/* ---------- مواصفات ميتا (آخر مراجعة: 25 نوفمبر 2026) ---------- */
+const DEFAULT_SPECS={
+ reviewed:'2026-11-25',
+ sources:['Meta Newsroom: Rewarding Original Creators (2026-03)','Meta feed/stories ad specs','Meta sharing docs (link preview 1200×630)'],
+ photo:{width:1080,ratios:{portrait:0.8,square:1,landscape:1.91},minWidth:600,preferred:0.8,tol:0.03},
+ reel:{ratio:0.5625,width:1080,height:1920,safeTop:0.14,safeBottom:0.35,safeSide:0.06},
+ linkPreview:{width:1200,height:630},
+ caption:{hardLimit:63206,seeMoreApprox:480},
+ hashtags:{pinned:2,maxExtra:3,maxTotal:5},
+ originality:'ميتا بتقلّل وصول المحتوى المعاد رفعه أو المعدّل بشكل بسيط (حدود/تعليقات/تغيير سرعة). انشر محتوى أصلي من تصويرك.'
+};
+let SPECS=LS.get('specs',null)||DEFAULT_SPECS;
+
+/* ---------- الحالة ---------- */
+const PROFILE={id:'profile',kind:'profile',name:'حسابي الشخصي',pic:''};
+const S={ver:LS.get('ver','v23.0'),pages:LS.get('pages',[]),sel:new Set(LS.get('sel',[])),log:LS.get('log',[]),
+ cfg:LS.get('cfg',{profile:{pinned:[],pool:[]}}),type:'post',sched:false,imgs:[],extra:[],extraOn:new Set(),ai:LS.get('ai',{key:'',model:'claude-sonnet-5-5'})};
+const allPages=()=>[PROFILE,...S.pages];
+const pageById=id=>allPages().find(p=>p.id===id);
+const cfgOf=id=>(S.cfg[id]=S.cfg[id]||{pinned:[],pool:[]});
+const online=()=>navigator.onLine;
+function persist(){LS.set('pages',S.pages);LS.set('sel',[...S.sel]);LS.set('log',S.log);LS.set('ver',S.ver);LS.set('cfg',S.cfg);LS.set('ai',S.ai)}
+
+/* ---------- IndexedDB للطابور (يحفظ الملفات أوفلاين) ---------- */
+const DB={_d:null,open(){return this._d||(this._d=new Promise((res,rej)=>{const r=indexedDB.open('pm',1);r.onupgradeneeded=()=>r.result.createObjectStore('q',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
+ async tx(m,f){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('q',m),s=t.objectStore('q'),r=f(s);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})},
+ put(o){return this.tx('readwrite',s=>s.put(o))},del(id){return this.tx('readwrite',s=>s.delete(id))},all(){return this.tx('readonly',s=>s.getAll())}};
+
+/* ---------- Graph API ---------- */
+async function api(path,{method='GET',params={},form,token,host='graph.facebook.com'}={}){
+  const u=new URL(`https://${host}/${S.ver}/${path}`);let body;
+  if(method==='GET'){Object.entries(params).forEach(([k,v])=>u.searchParams.set(k,v));u.searchParams.set('access_token',token)}
+  else{body=form||new FormData();Object.entries(params).forEach(([k,v])=>{if(v!==undefined&&v!==null)body.append(k,v)});body.append('access_token',token)}
+  const r=await fetch(u,{method,body});const j=await r.json().catch(()=>({}));
+  if(!r.ok||j.error)throw new Error(j.error?.message||('HTTP '+r.status));return j;
+}
+
+/* ---------- التبويبات ---------- */
+function tab(t){$$('nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));['pub','pg','cm','log','set'].forEach(x=>$('#tab-'+x).classList.toggle('hide',x!==t));if(t==='log')renderLog();if(t==='pg')renderPg()}
+$$('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+
+/* ---------- الحالة (نت) ---------- */
+function netUI(){const n=$('#net');n.textContent=online()?'متصل':'بدون نت';n.classList.toggle('off',!online());$('#aiImprove').disabled=$('#pickBest').disabled=!online()||!S.ai.key;$('#aiTags').textContent=(online()&&S.ai.key)?'#️⃣ اقترح هاشتاجات (AI)':'#️⃣ اقترح هاشتاجات (محلي)'}
+addEventListener('online',()=>{netUI();runQueue()});addEventListener('offline',netUI);
+
+/* ---------- الإعدادات ---------- */
+$('#ver').value=S.ver;$('#aikey').value=S.ai.key;$('#aimodel').value=S.ai.model;
+$('#saveAI').onclick=()=>{S.ai={key:$('#aikey').value.trim(),model:$('#aimodel').value.trim()||'claude-sonnet-5-5'};persist();netUI();alert('تم الحفظ')};
+function specsUI(){$('#specs').value=JSON.stringify(SPECS,null,1);$('#specInfo').textContent='آخر مراجعة للأرقام: '+SPECS.reviewed+' — المصادر: '+(SPECS.sources||[]).join(' | ')}
+$('#saveSpecs').onclick=()=>{try{SPECS=JSON.parse($('#specs').value);LS.set('specs',SPECS);specsUI();renderAll();alert('تم الحفظ')}catch(e){alert('JSON غير صالح: '+e.message)}};
+$('#resetSpecs').onclick=()=>{SPECS=DEFAULT_SPECS;localStorage.removeItem('specs');specsUI();renderAll()};
+$('#connect').onclick=async()=>{
+  const token=$('#tok').value.trim(),msg=$('#setMsg');S.ver=$('#ver').value.trim()||'v23.0';
+  if(!token){msg.textContent='الصق التوكن الأول.';return}
+  if(!online()){msg.textContent='محتاج نت للربط.';return}
+  msg.textContent='جاري الربط...';
+  try{
+    const j=await api('me/accounts',{params:{fields:'id,name,access_token,picture{url}',limit:100},token});
+    S.pages=j.data.map(p=>({id:p.id,name:p.name,token:p.access_token,pic:p.picture?.data?.url||'',kind:'page'}));
+    if(!S.pages.length)throw new Error('مفيش صفحات ظاهرة');
+  }catch(e){
+    try{const j=await api('me',{params:{fields:'id,name,picture{url}'},token});S.pages=[{id:j.id,name:j.name,token,pic:j.picture?.data?.url||'',kind:'page'}]}
+    catch(e2){msg.textContent='فشل الربط: '+e2.message;return}
+  }
+  S.sel=new Set(S.pages.map(p=>p.id));persist();$('#tok').value='';msg.textContent=`تم ربط ${S.pages.length} صفحة ✅`;renderAll();
+};
+$('#logout').onclick=()=>{S.pages=[];S.sel=new Set();persist();renderAll();$('#setMsg').textContent='تم الحذف.'};
+
+/* ---------- الصفحات ---------- */
+function renderPages(){
+  const c=$('#chips');c.innerHTML='';
+  allPages().forEach(p=>{const d=document.createElement('div');d.className='chip'+(S.sel.has(p.id)?' on':'');
+    d.innerHTML=(p.pic?`<img src="${esc(p.pic)}" alt="">`:p.kind==='profile'?'👤 ':'')+esc(p.name);
+    d.onclick=()=>{S.sel.has(p.id)?S.sel.delete(p.id):S.sel.add(p.id);persist();renderAll()};c.appendChild(d)});
+  $('#cpage').innerHTML=S.pages.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+  $('#goBtn').textContent=`نشر على ${S.sel.size} ${S.sel.size===1?'جهة':'جهات'}`;
+}
+$('#allBtn').onclick=()=>{S.sel=new Set(allPages().map(p=>p.id));persist();renderAll()};
+$('#noneBtn').onclick=()=>{S.sel=new Set();persist();renderAll()};
+const normTag=t=>{t=String(t).trim().replace(/^#+/,'').replace(/\s+/g,'_').replace(/[^\p{L}\p{N}_]/gu,'');return t?'#'+t:''};
+function renderPg(){
+  $('#pgList').innerHTML=allPages().map(p=>{const c=cfgOf(p.id);return`<div class="card" data-id="${esc(p.id)}"><h3>${p.kind==='profile'?'👤 ':''}${esc(p.name)}</h3>
+   <label>هاشتاجين ثابتين (بيتحطوا دايمًا)</label><div class="row"><input class="p1" value="${esc(c.pinned[0]||'')}" placeholder="#تخصص_1"><input class="p2" value="${esc(c.pinned[1]||'')}" placeholder="#تخصص_2"></div>
+   <label>قايمة احتياطية (افصل بمسافة أو فاصلة)</label><textarea class="pool" style="min-height:60px">${esc((c.pool||[]).join(' '))}</textarea>
+   <button class="sv" style="margin-top:8px">حفظ</button></div>`}).join('');
+  $$('#pgList .sv').forEach(b=>b.onclick=()=>{const card=b.closest('.card'),c=cfgOf(card.dataset.id);
+    c.pinned=[card.querySelector('.p1').value,card.querySelector('.p2').value].map(normTag).filter(Boolean);
+    c.pool=card.querySelector('.pool').value.split(/[\s,،]+/).map(normTag).filter(Boolean);persist();b.textContent='✅';setTimeout(()=>b.textContent='حفظ',1200);renderAll()});
+}
+
+/* ---------- نوع المحتوى ---------- */
+$$('#types button').forEach(b=>b.onclick=()=>{
+  S.type=b.dataset.type;$$('#types button').forEach(x=>x.classList.toggle('on',x===b));
+  $('#linkBox').classList.toggle('hide',S.type!=='post');$('#fileBox').classList.toggle('hide',S.type==='post');
+  const f=$('#files');f.value='';S.imgs=[];f.multiple=S.type==='photo';f.accept=S.type==='photo'?'image/*':'video/*';
+  $('#ratioBox').classList.toggle('hide',S.type!=='photo');
+  $('#fileLbl').textContent=S.type==='photo'?'الصور (اختار أكتر من صورة وهنقيّمها)':S.type==='reel'?'فيديو الريل (رأسي 9:16)':'الفيديو';
+  renderImgs();check()});
+$('#nowBtn').onclick=()=>setSched(false);$('#schBtn').onclick=()=>setSched(true);
+function setSched(v){S.sched=v;$('#nowBtn').classList.toggle('on',!v);$('#schBtn').classList.toggle('on',v);$('#schBox').classList.toggle('hide',!v)}
+
+/* ---------- تقييم الصور محليًا (بدون نت) ---------- */
+function loadImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('صورة تالفة'));i.src=u})}
+async function scoreImage(file){
+  const im=await loadImg(file),w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,320/Math.max(w,h)),cw=Math.max(8,Math.round(w*k)),ch=Math.max(8,Math.round(h*k));
+  const c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,cw,ch);
+  const d=x.getImageData(0,0,cw,ch).data,g=new Float32Array(cw*ch);let sum=0;
+  for(let i=0;i<g.length;i++){g[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];sum+=g[i]}
+  const mean=sum/g.length;let v=0,lap=0,n=0;
+  for(let i=0;i<g.length;i++)v+=(g[i]-mean)**2;const sd=Math.sqrt(v/g.length);
+  for(let y=1;y<ch-1;y++)for(let xx=1;xx<cw-1;xx++){const i=y*cw+xx,l=g[i-1]+g[i+1]+g[i-cw]+g[i+cw]-4*g[i];lap+=l*l;n++}
+  lap/=n;
+  const sharp=Math.min(1,Math.log10(1+lap)/2.6),expo=1-Math.min(1,Math.abs(mean-128)/110),cont=Math.min(1,sd/60),res=Math.min(1,w/SPECS.photo.width);
+  const score=Math.round(100*(.45*sharp+.2*expo+.15*cont+.2*res));
+  const notes=[];if(sharp<.45)notes.push('غير حادة/مهزوزة');if(mean<70)notes.push('معتمة');if(mean>190)notes.push('مفرطة السطوع');if(res<.6)notes.push('دقة منخفضة');
+  return{score,w,h,notes,mean:Math.round(mean),sharp:+sharp.toFixed(2)};
+}
+async function addFiles(fl){
+  for(const f of fl){const o={file:f,url:URL.createObjectURL(f),on:true,score:null,notes:[]};S.imgs.push(o)}
+  renderImgs();
+  for(const o of S.imgs.filter(x=>x.score===null)){try{Object.assign(o,await scoreImage(o.file))}catch(e){o.score=0;o.notes=[e.message]}}
+  autoBest();renderImgs();check();
+}
+function autoBest(){const m=Math.max(...S.imgs.map(o=>o.score||0));S.imgs.forEach(o=>o.best=S.imgs.length>1&&o.score===m&&m>0)}
+function sortByScore(){S.imgs.sort((a,b)=>(b.score||0)-(a.score||0));autoBest();renderImgs();check()}
+function renderImgs(){
+  $('#imgs').innerHTML=S.imgs.map((o,i)=>`<div class="im ${o.best?'best':''} ${o.on?'':'off'}" data-i="${i}"><img src="${o.url}" alt=""><span class="sc">${o.score==null?'…':o.score}</span><span class="st">${o.best?'⭐':''}</span>
+   <small>${o.w?o.w+'×'+o.h:''}${o.notes&&o.notes.length?'<br>'+esc(o.notes.join('، ')):''}</small>
+   <div class="bt"><button data-a="up">◀</button><button data-a="tg">${o.on?'✓':'✗'}</button><button data-a="rm">🗑</button></div></div>`).join('');
+}
+$('#imgs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.closest('.im').dataset.i,a=b.dataset.a;
+  if(a==='rm')S.imgs.splice(i,1);else if(a==='tg')S.imgs[i].on=!S.imgs[i].on;else if(a==='up'&&i>0)[S.imgs[i-1],S.imgs[i]]=[S.imgs[i],S.imgs[i-1]];
+  renderImgs();check()};
+$('#files').onchange=e=>{const fl=[...e.target.files];e.target.value='';
+  if(S.type==='photo')addFiles(fl);else{S.imgs=fl.map(f=>({file:f,url:URL.createObjectURL(f),on:true}));vidMeta(S.imgs[0]).then(check);renderImgs();check()}};
+function vidMeta(o){return new Promise(res=>{if(!o)return res();const v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=()=>{o.w=v.videoWidth;o.h=v.videoHeight;o.dur=v.duration;res()};v.onerror=()=>res();v.src=o.url})}
+$('#sortBest').onclick=sortByScore;
+
+/* ---------- اقتصاص/تظبيط المقاس ---------- */
+function targetRatio(){const r=$('#ratio').value;if(r==='orig')return 0;if(r==='auto')return SPECS.photo.preferred;return parseFloat(r)}
+async function prepImage(file){
+  const t=targetRatio();if(!t)return file;
+  const im=await loadImg(file),w=im.naturalWidth,h=im.naturalHeight,r=w/h;
+  if(Math.abs(r-t)/t<=SPECS.photo.tol&&w<=SPECS.photo.width*1.5)return file;
+  let sw=w,sh=h;if(r>t)sw=Math.round(h*t);else sh=Math.round(w/t);
+  const sx=Math.round((w-sw)/2),sy=Math.round((h-sh)/2),ow=Math.min(SPECS.photo.width,sw),oh=Math.round(ow/t);
+  const c=document.createElement('canvas');c.width=ow;c.height=oh;c.getContext('2d').drawImage(im,sx,sy,sw,sh,0,0,ow,oh);
+  return new Promise(res=>c.toBlob(b=>res(new File([b],(file.name||'img').replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'})),'image/jpeg',.92));
+}
+
+/* ---------- الهاشتاجات ---------- */
+const STOP=new Set('في من على إلى الى عن مع هذا هذه ذلك التي الذي التى كان كانت يكون أن ان إن لا ما هو هي هم بعد قبل كل بين حتى لكن أو او ثم قد تم عند وقد كما أي اي لم لن هل ده دي دا اللي علشان عشان بس برضه كمان'.split(' '));
+function localTags(text,pool){
+  const words=(text.match(/[\p{L}\p{N}_]{4,}/gu)||[]).filter(w=>!STOP.has(w)),f={};words.forEach(w=>f[w]=(f[w]||0)+1);
+  const fromText=Object.entries(f).sort((a,b)=>b[1]-a[1]||b[0].length-a[0].length).slice(0,6).map(x=>normTag(x[0]));
+  const fromPool=(pool||[]).filter(t=>text.includes(t.slice(1)));
+  return[...new Set([...fromPool,...fromText])].filter(Boolean);
+}
+function renderExtra(){
+  $('#maxX').textContent=SPECS.hashtags.maxExtra;
+  $('#extra').innerHTML=S.extra.map(t=>`<span class="tag ${S.extraOn.has(t)?'on':''}" data-t="${esc(t)}">${esc(t)}</span>`).join('')||'<span class="mut">مفيش اقتراحات لسه.</span>';
+}
+$('#extra').onclick=e=>{const t=e.target.closest('.tag');if(!t)return;const v=t.dataset.t;
+  if(S.extraOn.has(v))S.extraOn.delete(v);else{if(S.extraOn.size>=SPECS.hashtags.maxExtra)return alert('وصلت للحد الأقصى من الهاشتاجات الإضافية');S.extraOn.add(v)}
+  renderExtra();check()};
+$('#addTag').onclick=()=>{const t=normTag($('#newTag').value);if(!t)return;if(!S.extra.includes(t))S.extra.push(t);if(S.extraOn.size<SPECS.hashtags.maxExtra)S.extraOn.add(t);$('#newTag').value='';renderExtra();check()};
+function suggestLocal(){
+  const pools=[...S.sel].flatMap(id=>cfgOf(id).pool||[]);const t=localTags($('#msg').value,pools);
+  const pinned=new Set([...S.sel].flatMap(id=>cfgOf(id).pinned));S.extra=t.filter(x=>!pinned.has(x)).slice(0,8);
+  S.extraOn=new Set(S.extra.slice(0,SPECS.hashtags.maxExtra));renderExtra();check();
+}
+function finalMsg(p,base){
+  const c=cfgOf(p.id),pinned=(c.pinned||[]).slice(0,SPECS.hashtags.pinned),ex=[...S.extraOn].filter(t=>!pinned.includes(t)).slice(0,SPECS.hashtags.maxExtra);
+  const tags=[...pinned,...ex];return tags.length?base.trimEnd()+'\n\n'+tags.join(' '):base;
+}
+
+/* ---------- الذكاء الاصطناعي ---------- */
+async function ai(content,max=700){
+  if(!online())throw new Error('محتاج نت');if(!S.ai.key)throw new Error('حط مفتاح AI في الإعدادات');
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':S.ai.key,'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:S.ai.model,max_tokens:max,messages:[{role:'user',content}]})});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error?.message||('HTTP '+r.status));
+  return(j.content||[]).map(x=>x.text||'').join('');
+}
+const jsonOf=t=>{const m=t.match(/\{[\s\S]*\}/);return m?JSON.parse(m[0]):{}};
+function aiMsg(h,cls=''){const b=$('#aiBox');b.className='box '+cls;b.innerHTML=h}
+$('#aiImprove').onclick=async()=>{
+  const t=$('#msg').value.trim();if(!t)return alert('اكتب النص الأول');aiMsg('⏳ بحسّن الصياغة...');
+  const names=[...S.sel].map(id=>pageById(id)?.name).filter(Boolean).join('، ');
+  try{const out=await ai(`حسّن صياغة منشور فيسبوك عربي بدون تغيير الحقائق ولا اختلاق معلومات. خلّيه واضح وجذاب وطبيعي، وأول سطرين يشدّوا القارئ (لأن الباقي بيتقص عند "عرض المزيد" بعد حوالي ${SPECS.caption.seeMoreApprox} حرف). لا تضف هاشتاجات. الجهات: ${names||'—'}.\nأعد النص المحسّن فقط.\n\nالنص:\n${t}`);
+    aiMsg(`<b>النسخة المقترحة:</b><div class="pv">${esc(out.trim())}</div><button id="useAI" class="on" style="margin-top:6px">استخدمها</button>`);
+    $('#useAI').onclick=()=>{$('#msg').value=out.trim();$('#aiBox').classList.add('hide');check()}
+  }catch(e){aiMsg('❌ '+esc(e.message),'err')}
+};
+$('#aiTags').onclick=async()=>{
+  const t=$('#msg').value.trim();if(!t)return alert('اكتب النص الأول');if(!online()||!S.ai.key){suggestLocal();return aiMsg('اقتراح محلي (بدون AI)')}aiMsg('⏳ بقترح هاشتاجات...');
+  const pins=[...S.sel].map(id=>(pageById(id)?.name||'')+': '+(cfgOf(id).pinned||[]).join(' ')).join(' | ');
+  try{const out=await ai(`اقترح 6 هاشتاجات عربية إضافية مناسبة للمنشور (قصيرة، محددة، غير مكررة، من غير مسافات، بعلامة #). لا تكرر الثابتة: ${pins}. أعد JSON فقط: {"tags":["#..."]}\n\nالمنشور:\n${t}`,300);
+    S.extra=(jsonOf(out).tags||[]).map(normTag).filter(Boolean);S.extraOn=new Set(S.extra.slice(0,SPECS.hashtags.maxExtra));renderExtra();aiMsg('تم اقتراح هاشتاجات ✅');check()
+  }catch(e){aiMsg('❌ '+esc(e.message)+' — بدلته بالاقتراح المحلي','err');suggestLocal()}
+};
+async function thumb(file){const im=await loadImg(file),k=Math.min(1,768/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8).split(',')[1]}
+$('#pickBest').onclick=async()=>{
+  const list=S.imgs.slice(0,8);if(list.length<2)return alert('ارفع صورتين على الأقل');aiMsg('⏳ بقيّم الصور...');
+  try{const content=[];for(let i=0;i<list.length;i++){content.push({type:'text',text:'صورة رقم '+(i+1)+':'});content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:await thumb(list[i].file)}})}
+    content.push({type:'text',text:`اختار أفضل صورة لمنشور فيسبوك (${$('#msg').value.slice(0,200)||'بدون نص'}) من حيث الوضوح والتكوين وجذب الانتباه والملاءمة للنص، ورتّبهم. أعد JSON فقط: {"ranking":[أرقام من الأفضل للأسوأ],"reason":"سبب مختصر بالعربي"}`});
+    const j=jsonOf(await ai(content,400));const rk=(j.ranking||[]).map(n=>n-1).filter(i=>i>=0&&i<list.length);
+    if(!rk.length)throw new Error('رد غير مفهوم');const rest=S.imgs.filter((_,i)=>!rk.includes(i));
+    S.imgs=[...rk.map(i=>list[i]),...rest];S.imgs.forEach(o=>o.best=false);S.imgs[0].best=true;renderImgs();check();aiMsg('⭐ '+esc(j.reason||'تم الترتيب'))
+  }catch(e){aiMsg('❌ '+esc(e.message),'err')}
+};
+
+/* ---------- الفحص حسب مواصفات ميتا ---------- */
+function check(){
+  const base=$('#msg').value,out=[],sel=allPages().filter(p=>S.sel.has(p.id));
+  $('#cnt').textContent=base.length+' حرف';
+  if(!sel.length)out.push(['wrn','اختار جهة واحدة على الأقل.']);
+  sel.forEach(p=>{const f=finalMsg(p,base),pin=cfgOf(p.id).pinned||[];
+    if(f.length>SPECS.caption.hardLimit)out.push(['err',`${p.name}: النص أطول من الحد (${SPECS.caption.hardLimit}).`]);
+    else if(base.length>SPECS.caption.seeMoreApprox)out.push(['wrn',`${p.name}: النص هيتقص عند «عرض المزيد» بعد حوالي ${SPECS.caption.seeMoreApprox} حرف، حط أهم حاجة في الأول.`]);
+    if(pin.length<SPECS.hashtags.pinned)out.push(['wrn',`${p.name}: ناقص هاشتاجات ثابتة (المطلوب ${SPECS.hashtags.pinned}). من تبويب الصفحات.`]);
+    const tc=(f.match(/#[\p{L}\p{N}_]+/gu)||[]).length;if(tc>SPECS.hashtags.maxTotal)out.push(['wrn',`${p.name}: ${tc} هاشتاج، الأفضل ما يزيدش عن ${SPECS.hashtags.maxTotal}.`])});
+  const act=S.imgs.filter(o=>o.on);
+  if(S.type==='photo'){
+    if(!act.length&&S.type==='photo')out.push(['wrn','لسه ما اخترتش صور.']);
+    act.forEach((o,i)=>{if(!o.w)return;const r=o.w/o.h,{portrait,landscape}=SPECS.photo.ratios;
+      if(o.w<SPECS.photo.minWidth)out.push(['err',`صورة ${i+1}: العرض ${o.w}px أقل من الحد الأدنى ${SPECS.photo.minWidth}.`]);
+      else if(o.w<SPECS.photo.width)out.push(['wrn',`صورة ${i+1}: العرض ${o.w}px أقل من الموصى به ${SPECS.photo.width}.`]);
+      if(r<portrait*(1-SPECS.photo.tol)||r>landscape*(1+SPECS.photo.tol))out.push(['wrn',`صورة ${i+1}: النسبة ${r.toFixed(2)} خارج النطاق المدعوم${targetRatio()?'، هتتقص تلقائي':''}.`]);
+      if(o.notes&&o.notes.length)out.push(['wrn',`صورة ${i+1}: ${o.notes.join('، ')}.`])});
+  }
+  if(S.type==='reel'&&act[0]&&act[0].w){const o=act[0],r=o.w/o.h;
+    if(Math.abs(r-SPECS.reel.ratio)>.03)out.push(['wrn',`الريل نسبته ${r.toFixed(2)}، المطلوب 9:16 (${SPECS.reel.width}×${SPECS.reel.height}).`]);
+    if(o.h<SPECS.reel.height*.9)out.push(['wrn',`دقة الريل ${o.w}×${o.h} أقل من الموصى به.`]);
+    out.push(['mut',`اتجنّب النصوص والشعارات في أعلى ${Math.round(SPECS.reel.safeTop*100)}% وأسفل ${Math.round(SPECS.reel.safeBottom*100)}% من الفيديو.`])}
+  if(S.type==='post'&&$('#link').value)out.push(['mut',`صورة معاينة الرابط الأفضل ${SPECS.linkPreview.width}×${SPECS.linkPreview.height}.`]);
+  if(S.type!=='post')out.push(['wrn',SPECS.originality]);
+  $('#chk').innerHTML=out.length?out.map(([c,t])=>`<div class="${c}">${c==='err'?'❌':c==='wrn'?'⚠️':'ℹ️'} ${esc(t)}</div>`).join(''):'<div class="ok">✅ كله مطابق للمواصفات.</div>';
+  const pv=sel[0];$('#chk').innerHTML+=pv&&base?`<div class="mut" style="margin-top:8px">معاينة (${esc(pv.name)}):</div><div class="pv">${esc(finalMsg(pv,base))}</div>`:'';
+  return out.some(o=>o[0]==='err');
+}
+$('#msg').oninput=check;$('#link').oninput=check;$('#ratio').onchange=check;
+
+/* ---------- النشر ---------- */
+async function postReel(p,file,desc,sched){
+  const st=await api(`${p.id}/video_reels`,{method:'POST',params:{upload_phase:'start'},token:p.token});
+  const up=await fetch(st.upload_url,{method:'POST',headers:{Authorization:'OAuth '+p.token,offset:'0',file_size:String(file.size)},body:file});
+  const uj=await up.json().catch(()=>({}));if(!up.ok||uj.success===false)throw new Error(uj.debug_info?.message||'فشل رفع ملف الريل');
+  const fp={upload_phase:'finish',video_id:st.video_id,description:desc,video_state:sched?'SCHEDULED':'PUBLISHED'};if(sched)fp.scheduled_publish_time=String(sched);
+  await api(`${p.id}/video_reels`,{method:'POST',params:fp,token:p.token});return st.video_id;
+}
+async function publishTo(p,o){
+  const msg=o.msgs[p.id],sp=o.sched?{published:'false',scheduled_publish_time:String(o.sched)}:{};
+  if(o.type==='post'){const params={message:msg,...sp};if(o.link)params.link=o.link;return(await api(`${p.id}/feed`,{method:'POST',params,token:p.token})).id}
+  if(o.type==='photo'){
+    if(o.files.length===1){const f=new FormData();f.append('source',o.files[0]);const r=await api(`${p.id}/photos`,{method:'POST',form:f,params:{caption:msg,...sp},token:p.token});return r.post_id||r.id}
+    const ids=[];for(const file of o.files){const f=new FormData();f.append('source',file);ids.push((await api(`${p.id}/photos`,{method:'POST',form:f,params:{published:'false'},token:p.token})).id)}
+    return(await api(`${p.id}/feed`,{method:'POST',params:{message:msg,attached_media:JSON.stringify(ids.map(id=>({media_fbid:id}))),...sp},token:p.token})).id}
+  if(o.type==='video'){const f=new FormData();f.append('source',o.files[0]);return(await api(`${p.id}/videos`,{method:'POST',form:f,params:{description:msg,...sp},token:p.token,host:'graph-video.facebook.com'})).id}
+  if(o.type==='reel')return postReel(p,o.files[0],msg,o.sched);
+}
+async function shareProfile(o){
+  const msg=o.msgs.profile||'';try{await navigator.clipboard.writeText(msg)}catch{}
+  const data={text:msg};if(o.files&&o.files.length&&navigator.canShare&&navigator.canShare({files:o.files}))data.files=o.files;
+  if(navigator.share){await navigator.share(data);return'اتفتحت شاشة المشاركة (النص منسوخ)'}
+  window.open('https://www.facebook.com/','_blank');return'النص اتنسخ — الصقه في فيسبوك'
+}
+async function runJob(o,box){
+  let ok=0,fail=0;const pages=o.pageIds.map(pageById).filter(Boolean);
+  const real=pages.filter(p=>p.kind==='page'),prof=pages.find(p=>p.kind==='profile');
+  const els=Object.fromEntries(pages.map(p=>[p.id,box&&box.querySelector(`[data-p="${CSS.escape(p.id)}"]`)]));
+  await Promise.all(real.map(async p=>{const el=els[p.id]?.lastElementChild;
+    try{const id=await publishTo(p,o);let note='';
+      if(o.first&&!o.sched&&id){try{await api(`${id}/comments`,{method:'POST',params:{message:o.first},token:p.token})}catch{note=' (التعليق الأول فشل)'}}
+      if(el){el.className='ok';el.textContent=(o.sched?'✅ اتجدول':'✅ اتنشر')+note}ok++}
+    catch(e){if(el){el.className='err';el.textContent='❌ '+e.message}fail++}}));
+  if(prof){const el=els.profile?.lastElementChild;try{const m=await shareProfile(o);if(el){el.className='ok';el.textContent='✅ '+m}ok++}catch(e){if(el){el.className=e.name==='AbortError'?'mut':'err';el.textContent=e.name==='AbortError'?'اتلغت المشاركة':'❌ '+e.message}if(e.name!=='AbortError')fail++}}
+  S.log.unshift({t:Date.now(),type:o.type,sched:o.sched?o.sched*1000:0,ok,fail,txt:(o.msgs[o.pageIds[0]]||'').slice(0,60)});S.log=S.log.slice(0,50);persist();
+  return{ok,fail};
+}
+$('#goBtn').onclick=async()=>{
+  const pages=allPages().filter(p=>S.sel.has(p.id));if(!pages.length)return alert('اختار جهة واحدة على الأقل');
+  const base=$('#msg').value.trim(),act=S.imgs.filter(o=>o.on);
+  if(S.type==='post'&&!base&&!$('#link').value.trim())return alert('اكتب نص أو حط رابط');
+  if(S.type!=='post'&&!act.length)return alert('اختار الملف الأول');
+  if(check()&&!confirm('فيه أخطاء في الفحص. تكمل برضه؟'))return;
+  let sched=0;if(S.sched){const t=new Date($('#when').value).getTime();if(!t)return alert('حدد وقت الجدولة');const m=(t-Date.now())/6e4;if(m<10||m>43200)return alert('الجدولة لازم تكون بين 10 دقائق و30 يوم من دلوقتي');sched=Math.floor(t/1000)}
+  $('#goBtn').disabled=true;$('#resCard').classList.remove('hide');
+  const box=$('#results');box.innerHTML='<div class="mut">⏳ بجهّز الملفات...</div>';
+  let files=[];try{files=S.type==='photo'?await Promise.all(act.map(o=>prepImage(o.file))):act.map(o=>o.file)}catch(e){box.innerHTML='<div class="err">❌ '+esc(e.message)+'</div>';$('#goBtn').disabled=false;return}
+  const o={id:'j'+Date.now(),type:S.type,link:$('#link').value.trim(),first:$('#first').value.trim(),sched,files,pageIds:pages.map(p=>p.id),msgs:Object.fromEntries(pages.map(p=>[p.id,finalMsg(p,base)])),created:Date.now()};
+  const needNet=pages.some(p=>p.kind==='page'),prof=pages.find(p=>p.kind==='profile');
+  if(needNet&&!online()){ // أوفلاين: احفظ في الطابور
+    const q={...o,pageIds:pages.filter(p=>p.kind==='page').map(p=>p.id)};await DB.put(q);
+    box.innerHTML=`<div class="res"><span>اتحفظ في الطابور وهيتبعت أول ما النت يرجع 📥</span></div>`;
+    if(prof){const r=await runJob({...o,pageIds:['profile']},null);}
+    renderQ();$('#goBtn').disabled=false;return}
+  box.innerHTML=pages.map(p=>`<div class="res" data-p="${esc(p.id)}"><span>${esc(p.name)}</span><span class="mut">⏳ جاري...</span></div>`).join('');
+  await runJob(o,box);$('#goBtn').disabled=false;
+};
+
+/* ---------- الطابور ---------- */
+let running=false;
+async function runQueue(){
+  if(running||!online())return;running=true;
+  try{for(const q of await DB.all()){const{ok,fail}=await runJob(q,null);if(!fail||ok)await DB.del(q.id);else{q.tries=(q.tries||0)+1;await DB.put(q)}}}catch(e){}
+  running=false;renderQ();renderLog();
+}
+async function renderQ(){const l=await DB.all().catch(()=>[]);$('#qList').innerHTML=l.map(q=>`<div class="q">${esc((q.msgs[q.pageIds[0]]||'').slice(0,70)||'(بدون نص)')}<br><span class="mut">${q.pageIds.length} صفحة · ${new Date(q.created).toLocaleString('ar-EG')}${q.tries?' · محاولات '+q.tries:''}</span></div>`).join('')||'<span class="mut">مفيش حاجة معلّقة.</span>'}
+$('#runQ').onclick=()=>{if(!online())return alert('مفيش نت دلوقتي');runQueue()};
+
+/* ---------- التعليقات ---------- */
+$('#loadPosts').onclick=async()=>{
+  const p=pageById($('#cpage').value);if(!p)return alert('اربط صفحة الأول');if(!online())return alert('محتاج نت');
+  const box=$('#posts');box.innerHTML='<div class="card mut">جاري التحميل...</div>';
+  try{const j=await api(`${p.id}/published_posts`,{params:{fields:'id,message,created_time,permalink_url,comments.summary(true).limit(0)',limit:10},token:p.token});
+    box.innerHTML='<div class="card">'+(j.data.map(x=>`<div class="q" data-id="${esc(x.id)}"><div>${esc((x.message||'(بدون نص)').slice(0,200))}</div>
+      <div class="mut">${new Date(x.created_time).toLocaleString('ar-EG')} · ${x.comments?.summary?.total_count??0} تعليق ${x.permalink_url?`· <a href="${esc(x.permalink_url)}" target="_blank" rel="noopener">فتح</a>`:''}</div>
+      <div class="row" style="margin-top:6px"><button data-act="show">عرض التعليقات</button></div><div class="cms"></div>
+      <div class="row" style="margin-top:6px"><input placeholder="اكتب تعليق على البوست"><button data-act="add">تعليق</button></div></div>`).join('')||'<span class="mut">مفيش بوستات.</span>')+'</div>'}
+  catch(e){box.innerHTML=`<div class="card err">${esc(e.message)}</div>`}
+};
+$('#posts').onclick=async e=>{
+  const btn=e.target.closest('button');if(!btn)return;const p=pageById($('#cpage').value),post=btn.closest('.q');
+  try{
+    if(btn.dataset.act==='show'){const j=await api(`${post.dataset.id}/comments`,{params:{fields:'id,message,from{name},created_time',order:'reverse_chronological',limit:25},token:p.token});
+      post.querySelector('.cms').innerHTML=j.data.map(c=>`<div class="box" data-cid="${esc(c.id)}"><b>${esc(c.from?.name||'مستخدم')}</b><div>${esc(c.message)}</div><div class="row" style="margin-top:6px"><input placeholder="رد"><button data-act="reply">رد</button></div></div>`).join('')||'<div class="mut">مفيش تعليقات.</div>'}
+    else if(btn.dataset.act==='add'||btn.dataset.act==='reply'){const inp=btn.previousElementSibling;if(!inp.value.trim())return;
+      const id=btn.dataset.act==='add'?post.dataset.id:btn.closest('[data-cid]').dataset.cid;
+      await api(`${id}/comments`,{method:'POST',params:{message:inp.value.trim()},token:p.token});inp.value='';btn.textContent='✅';setTimeout(()=>btn.textContent=btn.dataset.act==='add'?'تعليق':'رد',1500)}
+  }catch(err){alert(err.message)}
+};
+
+/* ---------- السجل ---------- */
+function renderLog(){renderQ();const names={post:'بوست',photo:'صور',video:'فيديو',reel:'ريل'};
+  $('#logList').innerHTML=S.log.map(l=>`<div class="res"><span>${names[l.type]} · ${esc(l.txt)||'—'}<br><span class="mut">${new Date(l.t).toLocaleString('ar-EG')}${l.sched?' · مجدول '+new Date(l.sched).toLocaleString('ar-EG'):''}</span></span><span><span class="ok">${l.ok}✅</span> <span class="err">${l.fail?l.fail+'❌':''}</span></span></div>`).join('')||'<span class="mut">فاضي.</span>'}
+$('#clearLog').onclick=()=>{S.log=[];persist();renderLog()};
+
+function renderAll(){renderPages();renderExtra();renderPg();check();netUI()}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+specsUI();renderAll();renderQ();runQueue();
+if(!S.pages.length)tab('set');
+window.__t={S,scoreImage,localTags,finalMsg,check,prepImage,suggestLocal,runQueue,DB};
+</script>
+</body>
+</html>
