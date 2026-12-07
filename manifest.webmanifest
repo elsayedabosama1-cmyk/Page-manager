@@ -1,13 +1,13 @@
 {
- "name": "مدير الصفحات",
- "short_name": "الصفحات",
+ "name": "مركز القيادة الإعلامي ومدير الصفحات",
+ "short_name": "مركز القيادة",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "dir": "rtl",
  "lang": "ar",
- "background_color": "#f3f5f9",
- "theme_color": "#1668e3",
+ "background_color": "#0b1322",
+ "theme_color": "#101a2c",
  "icons": [
   {
    "src": "icon-192.png",
